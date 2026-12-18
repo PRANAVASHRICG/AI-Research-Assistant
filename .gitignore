@@ -1,0 +1,14 @@
+# Python environments
+.venv/
+.venv313/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Research PDF files
+papers/*.pdf
+
+# Temporary files
+*.tmp
