@@ -111,7 +111,7 @@ st.markdown(
     "Organize, explore and manage your research papers in one place. 🚀"
 )
 
-st.success("Your Streamlit app is running!")
+
 
 
 # =====================================
@@ -764,8 +764,3 @@ elif menu == "About":
 
     st.caption("Built with Python and Streamlit ❤️")
 
-try:
-    supabase = get_supabase_client()
-    st.success("Supabase connected successfully!")
-except Exception as e:
-    st.error(f"Supabase connection failed: {e}")
