@@ -5,7 +5,8 @@ import pandas as pd
 from pathlib import Path
 import uuid
 import json
-
+from utils.auth import login, logout
+from utils.supabase_client import get_supabase_client
 from utils.pdf_reader import (
     extract_text,
     extract_title,
@@ -14,6 +15,75 @@ from utils.pdf_reader import (
     extract_abstract,
     extract_keywords
 )
+# LOGIN PAGE
+
+
+# LOGIN PAGE
+
+if "logged_in" not in st.session_state:
+    st.session_state["logged_in"] = False
+
+if "user" not in st.session_state:
+    st.session_state["user"] = None
+
+if "role" not in st.session_state:
+    st.session_state["role"] = None
+
+
+if not st.session_state["logged_in"]:
+
+    st.title("AI Research Assistant")
+    st.subheader("Login")
+
+    email = st.text_input("Email")
+    password = st.text_input("Password", type="password")
+
+    if st.button("Login"):
+
+        try:
+            response = login(email, password)
+
+            supabase = get_supabase_client()
+
+            profile = supabase.table("profiles") \
+                .select("role") \
+                .eq("id", response.user.id) \
+                .single() \
+                .execute()
+
+            st.session_state["logged_in"] = True
+            st.session_state["user"] = response.user
+            st.session_state["role"] = profile.data["role"]
+
+            st.success("Login successful!")
+            st.rerun()
+
+        except Exception as e:
+            st.error(f"Login failed: {e}")
+
+    st.stop()
+
+
+# USER INFORMATION (only after login)
+
+st.sidebar.write(
+    "Logged in as:",
+    st.session_state["user"].email
+)
+
+st.sidebar.write(
+    "Role:",
+    st.session_state["role"]
+)
+if st.sidebar.button("Logout"):
+
+    logout()
+
+    st.success("Logged out successfully!")
+
+    st.rerun()
+
+        
 if "show_abstract" not in st.session_state:
     st.session_state["show_abstract"] = True
 
@@ -28,6 +98,7 @@ def reset_search():
     st.session_state["search_query"] = ""
     st.session_state["selected_year"] = "All Years"
     st.session_state["sort_option"] = "Newest First"
+
 # =====================================
 # 1. APP TITLE
 # =====================================
@@ -693,3 +764,8 @@ elif menu == "About":
 
     st.caption("Built with Python and Streamlit ❤️")
 
+try:
+    supabase = get_supabase_client()
+    st.success("Supabase connected successfully!")
+except Exception as e:
+    st.error(f"Supabase connection failed: {e}")
