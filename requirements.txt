@@ -1,3 +1,4 @@
 streamlit[pdf]
 pandas
 pypdf
+supabase
